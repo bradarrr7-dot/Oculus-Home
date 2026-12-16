@@ -1,0 +1,23 @@
+VR HOME - APP ANDROID CON 3DoF DEL CONTROL
+
+Esta app muestra el mismo visor VR, pero puede leer el giroscopio del control (DualSense) y los botones,
+cosa que Chrome no deja hacer. Solo funciona si Android muestra los sensores del control (Android 12 o mas).
+
+COMO OBTENER EL APK (sin instalar nada en la PC)
+1. Entra a github.com y crea una cuenta gratis (si no tenes).
+2. Crea un repositorio nuevo (boton "New"), con el nombre que quieras. Dejalo privado si preferis.
+3. Sube TODO el contenido de esta carpeta (no el zip, lo de adentro). Boton "Add file" > "Upload files".
+   Importante: tiene que subirse tambien la carpeta oculta ".github" (adentro esta "workflows/build.yml").
+   Si no se sube, usa "Add file" > "Create new file", escribi el nombre  .github/workflows/build.yml
+   y pega el contenido de ese archivo.
+4. Abri la pestaña "Actions", elegi "Build APK" y toca "Run workflow".
+5. Espera unos 3 a 5 minutos. Entra a la ejecucion terminada y baja el archivo "vr-home-apk" (es un zip con app-debug.apk).
+6. Pasa el APK al celular e instalalo (hay que permitir "instalar apps desconocidas").
+
+USO
+- Conecta el control por Bluetooth ANTES de abrir la app.
+- En Configuracion > 3DoF se ve si la app encontro el giroscopio. Si el cursor va al reves, usa "Invertir".
+  Si gira en otra direccion, cambia el eje (X, Y, Z).
+- Si el 3DoF no aparece, la pestaña dice que la app no encontro giroscopio en el control.
+
+Para cambiar la pagina: reemplaza app/src/main/assets/index.html por una version nueva de vr-home.html.
