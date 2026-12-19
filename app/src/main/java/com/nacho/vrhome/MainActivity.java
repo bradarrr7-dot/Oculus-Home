@@ -35,6 +35,9 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -61,6 +64,18 @@ public class MainActivity extends Activity implements SensorEventListener {
     private long lastNs = 0;
     private float accX = 0f, accY = 0f, accZ = 0f, accT = 0f;
     private long lastPushMs = 0;
+
+    private PermissionRequest pendingCam;
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 77 && pendingCam != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingCam.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else pendingCam.deny();
+            pendingCam = null;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -140,6 +155,21 @@ public class MainActivity extends Activity implements SensorEventListener {
 
         // Los enlaces externos (por ejemplo el buscador) se abren en el navegador del celular
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    boolean cam = false;
+                    for (String r : request.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) cam = true;
+                    if (!cam) { request.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    } else {
+                        if (pendingCam != null) pendingCam.deny();
+                        pendingCam = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, 77);
+                    }
+                } });
+            }
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 WebView tmp = new WebView(MainActivity.this);
