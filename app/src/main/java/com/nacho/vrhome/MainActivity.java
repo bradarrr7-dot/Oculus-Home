@@ -133,14 +133,6 @@ public class MainActivity extends Activity implements SensorEventListener {
             public WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
                 try {
                     Uri u = request.getUrl();
-                    if ("appassets.androidplatform.net".equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/assets/")) {
-                        String ap = u.getPath().substring(8);
-                        String mt = "application/octet-stream", lo = ap.toLowerCase();
-                        if (lo.endsWith(".html")) mt = "text/html"; else if (lo.endsWith(".js")) mt = "application/javascript"; else if (lo.endsWith(".wasm")) mt = "application/wasm"; else if (lo.endsWith(".json")) mt = "application/json"; else if (lo.endsWith(".css")) mt = "text/css"; else if (lo.endsWith(".png")) mt = "image/png";
-                        Map<String, String> ah = new HashMap<>();
-                        ah.put("Access-Control-Allow-Origin", "*");
-                        return new WebResourceResponse(mt, mt.startsWith("text/") || mt.endsWith("javascript") ? "utf-8" : null, 200, "OK", ah, getAssets().open(ap));
-                    }
                     if ("vrframe.local".equals(u.getHost())) {
                         byte[] b = lastFrame;
                         Map<String, String> h = new HashMap<>();
@@ -155,7 +147,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 String u = request.getUrl().toString();
-                if (u.startsWith("file:") || u.startsWith("https://appassets.androidplatform.net/")) return false;
+                if (u.startsWith("file:")) return false;
                 openExternal(u);
                 return true;
             }
@@ -216,7 +208,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             @android.webkit.JavascriptInterface
             public void browserTap(double nx, double ny) { runOnUiThread(() -> tapBrowser((float) nx, (float) ny)); }
         }, "OculusNative");
-        web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        web.loadUrl("file:///android_asset/index.html");
     }
 
     // ---- Navegador flotante: un WebView oculto detras del visor; se manda una foto cada ~300 ms al panel 3D
