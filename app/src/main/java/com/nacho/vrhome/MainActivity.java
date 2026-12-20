@@ -192,6 +192,8 @@ public class MainActivity extends Activity implements SensorEventListener {
             @android.webkit.JavascriptInterface
             public void usbRetry() { runOnUiThread(() -> { usbAsked = false; try { findUsb(); } catch (Throwable ignored) { } }); }
             @android.webkit.JavascriptInterface
+            public void openExternal(String url) { runOnUiThread(() -> { try { if (url != null && url.startsWith("https://")) { Intent it = new Intent(Intent.ACTION_VIEW, Uri.parse(url)); it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(it); } } catch (Throwable t) { Toast.makeText(MainActivity.this, "No se pudo abrir: " + t, Toast.LENGTH_LONG).show(); } }); }
+            @android.webkit.JavascriptInterface
             public void browserOpen(String url) { runOnUiThread(() -> { try { openBrowser(url); } catch (Throwable t) { Toast.makeText(MainActivity.this, "Navegador: " + t, Toast.LENGTH_LONG).show(); } }); }
             @android.webkit.JavascriptInterface
             public void frameMode(boolean url) { useUrl = url; }
